@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Nickname Generator PRO+</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#0f2027,#203a43);
+    color: white;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.light {
+    background: #f5f5f5;
+    color: black;
+}
+
+header {
+    padding: 20px;
+    background: black;
+    font-size: 24px;
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    background: orange;
+    cursor: pointer;
+}
+
+#result {
+    margin-top: 20px;
+    font-size: 28px;
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    display: inline-block;
+    animation: pop 0.4s;
+}
+
+@keyframes pop {
+    from {transform: scale(0.8); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+}
+
+.history, .favorites {
+    margin-top: 15px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🔥 Nickname Generator PRO+</header>
+
+<input id="name" placeholder="Твоє ім'я">
+
+<br>
+
+<select id="style">
+<option value="game">🎮 Ігровий</option>
+<option value="cool">😎 Крутий</option>
+<option value="funny">😂 Смішний</option>
+<option value="pro">🔥 PRO</option>
+</select>
+
+<br>
+
+<button onclick="generate()">🎲 Генерувати</button>
+<button onclick="copyNick()">📋 Копіювати</button>
+<button onclick="addFav()">⭐ В обране</button>
+<button onclick="toggleTheme()">🌙 Тема</button>
+
+<div id="result">Тут буде нік</div>
+
+<div class="history" id="history"></div>
+<div class="favorites" id="favorites"></div>
+
+<br>
+<button onclick="clearHistory()">🗑 Очистити історію</button>
+
+<script>
+const game = ["Shadow","Dark","Fire","Ghost","Toxic"];
+const cool = ["X","Prime","King","Zero"];
+const funny = ["Banana","Potato","Noob","LOL"];
+const pro = ["777","999","Xx","_Pro"];
+
+let historyList = JSON.parse(localStorage.getItem("history")) || [];
+let favList = JSON.parse(localStorage.getItem("fav")) || [];
+
+function random(arr) {
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function generate() {
+    let name = document.getElementById("name").value || "Player";
+    let style = document.getElementById("style").value;
+
+    let nick = "";
+
+    if(style === "game") nick = name + random(game);
+    if(style === "cool") nick = random(cool) + name;
+    if(style === "funny") nick = random(funny) + "_" + name;
+    if(style === "pro") nick = name + random(pro) + Math.floor(Math.random()*100);
+
+    let colors = ["#ff0","#0ff","#f0f","#0f0","#ff5722"];
+    let c1 = random(colors);
+    let c2 = random(colors);
+
+    document.getElementById("result").innerHTML =
+        `<span style="background:linear-gradient(45deg,${c1},${c2});
+        -webkit-background-clip:text;color:transparent;">${nick}</span>`;
+
+    historyList.push(nick);
+    localStorage.setItem("history", JSON.stringify(historyList));
+    render();
+}
+
+function copyNick() {
+    let text = document.getElementById("result").innerText;
+    navigator.clipboard.writeText(text);
+}
+
+function addFav() {
+    let text = document.getElementById("result").innerText;
+    favList.push(text);
+    localStorage.setItem("fav", JSON.stringify(favList));
+    render();
+}
+
+function clearHistory() {
+    historyList = [];
+    localStorage.removeItem("history");
+    render();
+}
+
+function render() {
+    document.getElementById("history").innerText =
+        "Історія: " + historyList.join(", ");
+
+    document.getElementById("favorites").innerText =
+        "⭐ Обране: " + favList.join(", ");
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+    localStorage.setItem("theme",
+        document.body.classList.contains("light") ? "light" : "dark");
+}
+
+// Enter = генерувати
+document.addEventListener("keydown", e => {
+    if(e.key === "Enter") generate();
+});
+
+// тема збережена
+if(localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light");
+}
+
+render();
+</script>
+
+</body>
+</html>
